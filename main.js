@@ -1,249 +1,209 @@
-/* Maná — interacciones. Sin módulos: IIFE clásico. El contenido ya está en el HTML. */
+/* Maná — movimiento e interacción. IIFE clásico, sin librerías.
+   Todo el contenido está en el HTML; esto solo lo anima. */
 (function () {
   "use strict";
 
-  function safe(fn, name) {
-    try { fn(); } catch (e) { if (window.console) console.warn("[mana] " + name + " falló:", e); }
-  }
   var root = document.documentElement;
   root.classList.remove("no-js");
+  root.classList.add("js");
 
-  /* ---- Splash ---- */
-  function initSplash() {
-    var s = document.querySelector(".splash");
-    if (!s) return;
-    var hide = function () { s.classList.add("is-done"); };
-    if (document.readyState === "complete") setTimeout(hide, 700);
-    else window.addEventListener("load", function () { setTimeout(hide, 500); });
-    setTimeout(hide, 2500); // red de seguridad
+  function safe(fn, name) {
+    try { fn(); } catch (e) { if (window.console) console.warn("[mana] " + name, e); }
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* Un solo bucle de scroll para todo lo que depende de la posición */
+  var onScroll = [];
+  var ticking = false;
+  function frame() {
+    ticking = false;
+    for (var i = 0; i < onScroll.length; i++) onScroll[i]();
+  }
+  function request() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", request);
+
+  /* ---- Barra: fondo al bajar ---- */
+  function initBar() {
+    var bar = document.querySelector("[data-bar]");
+    if (!bar) return;
+    onScroll.push(function () { bar.classList.toggle("is-solid", window.scrollY > 24); });
   }
 
-  /* ---- Barra superior + botón flotante ---- */
-  function initTopbar() {
-    var bar = document.querySelector("[data-topbar]");
-    var wa = document.querySelector(".wa-float");
-    var ticking = false;
-    function update() {
-      var y = window.scrollY;
-      if (bar) bar.classList.toggle("is-scrolled", y > 40);
-      if (wa) wa.classList.toggle("is-visible", y > window.innerHeight * 0.7);
-      ticking = false;
-    }
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
-    update();
-  }
-
-  /* ---- Menú móvil ---- */
-  function initMenu() {
-    var btn = document.querySelector("[data-menu-toggle]");
-    var nav = document.getElementById("menu");
-    if (!btn || !nav) return;
-    function set(open) {
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
-      nav.classList.toggle("is-open", open);
-      var bar = document.querySelector("[data-topbar]");
-      if (bar) bar.classList.toggle("menu-open", open);
-      document.body.style.overflow = open ? "hidden" : "";
-    }
-    btn.addEventListener("click", function () { set(btn.getAttribute("aria-expanded") !== "true"); });
-    nav.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
-  }
-
-  /* ---- Abierto / cerrado según la hora de Arequipa (L–S 9:00–21:00) ---- */
+  /* ---- Abierto o cerrado, con la hora de Arequipa (UTC−5). L–S 9:00–21:00 ---- */
   function initStatus() {
-    var el = document.querySelector("[data-status]");
-    var txt = document.querySelector("[data-status-text]");
-    if (!el || !txt) return;
-    function limaNow() {
-      var d = new Date();
-      var utc = d.getTime() + d.getTimezoneOffset() * 60000;
-      return new Date(utc - 5 * 3600000); // Perú: UTC−5, sin horario de verano
-    }
+    var short = document.querySelector("[data-status]");
+    var long = document.querySelector("[data-status-long]");
     function update() {
-      var n = limaNow();
-      var day = n.getDay(); // 0 = domingo
-      var mins = n.getHours() * 60 + n.getMinutes();
-      var openDay = day >= 1 && day <= 6;
-      var isOpen = openDay && mins >= 540 && mins < 1260;
-      el.classList.toggle("is-open", isOpen);
-      el.classList.toggle("is-closed", !isOpen);
-      if (isOpen) {
-        txt.textContent = "Abierto ahora · hasta las 9:00 p. m.";
-      } else if (openDay && mins < 540) {
-        txt.textContent = "Cerrado · abrimos hoy a las 9:00 a. m.";
-      } else if (day === 6 || day === 0) {
-        txt.textContent = "Cerrado · abrimos el lunes a las 9:00 a. m.";
+      var d = new Date();
+      var n = new Date(d.getTime() + d.getTimezoneOffset() * 60000 - 5 * 3600000);
+      var day = n.getDay(), m = n.getHours() * 60 + n.getMinutes();
+      var workday = day >= 1 && day <= 6;
+      var open = workday && m >= 540 && m < 1260;
+      var text, next;
+      if (open) {
+        text = "Abierto ahora, hasta las 9 p. m.";
       } else {
-        txt.textContent = "Cerrado · abrimos mañana a las 9:00 a. m.";
+        next = (workday && m < 540) ? "hoy" : (day === 6 || day === 0) ? "el lunes" : "mañana";
+        text = "Cerrado ahora. Abrimos " + next + " a las 9 a. m.";
       }
+      [short, long].forEach(function (el) {
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle("is-open", open);
+        el.classList.toggle("is-closed", !open);
+      });
     }
     update();
     setInterval(update, 60000);
   }
 
-  /* ---- Revelado al hacer scroll ---- */
+  /* ---- Revelados al entrar en pantalla (una vez) ---- */
   function initReveal() {
-    var items = [].slice.call(document.querySelectorAll(".reveal, .tueste-figure, .feature"));
-    if (!("IntersectionObserver" in window)) {
-      items.forEach(function (el) { el.classList.add("is-in"); });
-      return;
-    }
+    var items = [].slice.call(document.querySelectorAll(".reveal, .reveal-img"));
+    function show(el) { el.classList.add("is-in"); }
+    if (!("IntersectionObserver" in window)) { items.forEach(show); return; }
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
-      });
-    }, { threshold: 0.05, rootMargin: "0px 0px -8% 0px" });
+      entries.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });
+    }, { threshold: 0.05, rootMargin: "0px 0px -10% 0px" });
     items.forEach(function (el) { io.observe(el); });
-    // Red de seguridad: nada queda oculto
-    setTimeout(function () { items.forEach(function (el) { el.classList.add("is-in"); }); }, 6000);
+    setTimeout(function () { items.forEach(show); }, 6000); // red de seguridad
   }
 
-  /* ---- Contadores ---- */
-  function initCounters() {
-    var els = [].slice.call(document.querySelectorAll("[data-count-to]"));
-    if (!els.length) return;
-    function run(el) {
-      if (el.dataset.done) return;
-      el.dataset.done = "1";
-      var to = parseFloat(el.getAttribute("data-count-to"));
-      var start = performance.now(), dur = 1600;
-      (function step(t) {
-        var p = Math.min(1, (t - start) / dur);
-        var e = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(to * e);
-        if (p < 1) requestAnimationFrame(step); else el.textContent = to;
-      })(start);
-    }
-    if (!("IntersectionObserver" in window)) return;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { run(en.target); io.unobserve(en.target); } });
-    }, { threshold: 0.05 });
-    els.forEach(function (el) { io.observe(el); });
-  }
-
-  /* ---- Parallax suave en la portada ---- */
-  function initParallax() {
-    var bg = document.querySelector("[data-parallax]");
-    if (!bg) return;
-    var ticking = false;
-    function update() {
-      var y = window.scrollY;
-      if (y < window.innerHeight * 1.2) bg.style.transform = "translate3d(0," + (y * -0.08) + "px,0)";
-      ticking = false;
-    }
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
-  }
-
-  /* ---- Proceso: scroll horizontal fijado (sólo escritorio) ---- */
-  function initHScroll() {
-    var sec = document.querySelector("[data-hscroll]");
-    var track = document.querySelector("[data-htrack]");
-    var bar = document.querySelector("[data-hprogress]");
-    if (!sec || !track) return;
-    var mq = window.matchMedia("(min-width: 900px)");
-    var dist = 0;
-
-    function measure() {
-      if (!mq.matches) {
-        sec.classList.remove("is-pinned");
-        sec.style.height = "";
-        track.style.transform = "";
-        return;
-      }
-      sec.classList.add("is-pinned");
-      dist = Math.max(0, track.scrollWidth - window.innerWidth);
-      sec.style.height = (window.innerHeight + dist) + "px";
-      update();
-    }
-    function update() {
-      if (!mq.matches) return;
-      var r = sec.getBoundingClientRect();
-      var total = sec.offsetHeight - window.innerHeight;
-      var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
-      track.style.transform = "translate3d(" + (-dist * p) + "px,0,0)";
-      if (bar) bar.style.transform = "scaleX(" + p + ")";
-    }
-    var ticking = false;
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(function () { update(); ticking = false; }); }
-    }, { passive: true });
-    window.addEventListener("resize", measure);
-    window.addEventListener("load", measure);
-    if (mq.addEventListener) mq.addEventListener("change", measure);
-    measure();
-  }
-
-  /* ---- Inclinación 3D suave con halo ---- */
-  function initTilt() {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    [].slice.call(document.querySelectorAll("[data-tilt]")).forEach(function (el) {
-      el.addEventListener("pointermove", function (e) {
-        var r = el.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        el.style.transform = "perspective(900px) rotateY(" + ((x - 0.5) * 7) + "deg) rotateX(" + ((0.5 - y) * 7) + "deg)";
-        el.style.setProperty("--mx", (x * 100) + "%");
-        el.style.setProperty("--my", (y * 100) + "%");
-      });
-      el.addEventListener("pointerleave", function () { el.style.transform = ""; });
+  /* ---- La frase se llena de color palabra por palabra con el scroll ---- */
+  function initFill() {
+    var el = document.querySelector("[data-fill]");
+    if (!el) return;
+    var red = ["fruta", "roja."];
+    var words = el.textContent.trim().split(/\s+/);
+    el.setAttribute("aria-label", el.textContent.trim());
+    el.textContent = "";
+    var spans = words.map(function (w, i) {
+      var s = document.createElement("span");
+      s.className = "w" + (red.indexOf(w) > -1 ? " is-red" : "");
+      s.textContent = w;
+      s.setAttribute("aria-hidden", "true");
+      el.appendChild(s);
+      if (i < words.length - 1) el.appendChild(document.createTextNode(" "));
+      return s;
+    });
+    var last = -1;
+    onScroll.push(function () {
+      var r = el.getBoundingClientRect(), vh = window.innerHeight;
+      // empieza cuando la frase entra por abajo; termina cuando su final pasa el 45 % de la pantalla
+      var p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.4), 0, 1);
+      var n = Math.round(p * spans.length);
+      if (n === last) return;
+      last = n;
+      for (var i = 0; i < spans.length; i++) spans[i].classList.toggle("is-lit", i < n);
     });
   }
 
-  /* ---- Sabores del rollo de canela ---- */
-  function initFlavors() {
+  /* ---- El grano pasa de verde a tostado mientras lees los pasos ---- */
+  function initRoast() {
+    var sec = document.querySelector("[data-roast]");
+    if (!sec) return;
+    var bean = sec.querySelector(".bean");
+    var label = sec.querySelector("[data-bean-label]");
+    var steps = [].slice.call(sec.querySelectorAll("[data-step]"));
+    var list = sec.querySelector(".roast-steps");
+    var names = ["Grano verde", "Tostándose", "Reposando", "Listo para moler"];
+    var stops = [
+      [0.00, [154, 174, 107]],  // verde
+      [0.30, [201, 161, 94]],   // dorado
+      [0.55, [138, 84, 40]],    // marrón
+      [0.80, [74, 44, 23]],     // tostado
+      [1.00, [58, 34, 20]]
+    ];
+    function color(p) {
+      for (var i = 1; i < stops.length; i++) {
+        if (p <= stops[i][0]) {
+          var a = stops[i - 1], b = stops[i], t = (p - a[0]) / (b[0] - a[0]);
+          return "rgb(" + a[1].map(function (c, k) { return Math.round(c + (b[1][k] - c) * t); }).join(",") + ")";
+        }
+      }
+      return "rgb(58,34,20)";
+    }
+    var current = -1;
+    onScroll.push(function () {
+      var vh = window.innerHeight, mid = vh / 2;
+      var r = list.getBoundingClientRect();
+      var first = steps[0].getBoundingClientRect(), lastR = steps[steps.length - 1].getBoundingClientRect();
+      var start = first.top + first.height / 2, end = lastR.top + lastR.height / 2;
+      var p = clamp((mid - start) / (end - start), 0, 1);
+      bean.style.setProperty("--bean", color(p));
+      bean.style.setProperty("--tilt", (-24 + p * 34) + "deg");
+      bean.style.setProperty("--shine", (0.3 - p * 0.2).toFixed(3));
+      // paso activo: el más cercano al centro de la pantalla
+      var best = 0, dist = Infinity;
+      steps.forEach(function (li, i) {
+        var b = li.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - mid);
+        if (d < dist) { dist = d; best = i; }
+      });
+      if (r.bottom < 0 || r.top > vh) return;
+      if (best !== current) {
+        current = best;
+        steps.forEach(function (li, i) { li.classList.toggle("is-on", i === best); });
+        if (label) label.textContent = names[best];
+      }
+    });
+  }
+
+  /* ---- Carta: al pasar o tocar un plato, su foto aparece en el marco ---- */
+  function initMenu() {
+    var list = document.querySelector("[data-menu]");
+    var frame = document.querySelector(".menu-frame");
+    if (!list || !frame) return;
+    var btns = [].slice.call(list.querySelectorAll("[data-pick]"));
+    var imgs = [].slice.call(frame.querySelectorAll("img"));
+    var fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    function pick(i) {
+      btns.forEach(function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+      imgs.forEach(function (im, k) { im.classList.toggle("is-on", k === i); });
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener("click", function () { pick(i); });
+      b.addEventListener("focus", function () { pick(i); });
+      b.addEventListener("pointerenter", function () { if (fine.matches) pick(i); });
+    });
+    // precargar las fotos para que el cambio sea inmediato
+    window.addEventListener("load", function () { imgs.forEach(function (im) { im.loading = "eager"; }); });
+  }
+
+  /* ---- Rollo de canela: sabores y espiral que se dibuja con el scroll ---- */
+  function initRoll() {
     var art = document.querySelector("[data-roll]");
-    var label = document.querySelector("[data-roll-label]");
     var btns = [].slice.call(document.querySelectorAll("[data-flavor]"));
-    if (!art || !btns.length) return;
-    var names = { berry: "Frutos rojos", caramel: "Caramelo y pecanas" };
+    if (!art) return;
     btns.forEach(function (b) {
       b.addEventListener("click", function () {
-        var f = b.getAttribute("data-flavor");
-        art.setAttribute("data-roll", f);
-        if (label) label.textContent = names[f] || "";
+        art.setAttribute("data-roll", b.getAttribute("data-flavor"));
         btns.forEach(function (o) {
           var on = o === b;
-          o.classList.toggle("is-active", on);
+          o.classList.toggle("is-on", on);
           o.setAttribute("aria-pressed", on ? "true" : "false");
         });
       });
     });
-  }
-
-  /* ---- Anclas: compensar la barra fija ---- */
-  function initAnchors() {
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest('a[href^="#"]');
-      if (!a) return;
-      var id = a.getAttribute("href");
-      if (id.length < 2) return;
-      var t = document.querySelector(id);
-      if (!t) return;
-      e.preventDefault();
-      var y = t.getBoundingClientRect().top + window.scrollY - (id === "#inicio" ? 0 : 64);
-      window.scrollTo({ top: y, behavior: "smooth" });
-      history.replaceState(null, "", id);
+    var svg = art.querySelector("svg");
+    var sec = art.closest("section");
+    onScroll.push(function () {
+      var r = sec.getBoundingClientRect(), vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh) return;
+      var p = clamp((vh - r.top) / (vh * 0.9), 0, 1);           // dibujo: al entrar
+      var q = clamp((vh - r.top) / (r.height + vh), 0, 1);      // giro: todo el recorrido
+      svg.style.setProperty("--draw", Math.round(1100 * (1 - p)));
+      svg.style.setProperty("--spin", (q * 70 - 20).toFixed(2) + "deg");
     });
   }
 
-  function boot() {
-    safe(initSplash, "splash");
-    safe(initTopbar, "topbar");
-    safe(initMenu, "menu");
-    safe(initStatus, "status");
-    safe(initReveal, "reveal");
-    safe(initCounters, "counters");
-    safe(initParallax, "parallax");
-    safe(initHScroll, "hscroll");
-    safe(initTilt, "tilt");
-    safe(initFlavors, "flavors");
-    safe(initAnchors, "anchors");
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
+  safe(initBar, "bar");
+  safe(initStatus, "status");
+  safe(initReveal, "reveal");
+  safe(initFill, "fill");
+  safe(initRoast, "roast");
+  safe(initMenu, "menu");
+  safe(initRoll, "roll");
+  frame();
+  window.addEventListener("load", request);
 })();
