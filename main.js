@@ -114,46 +114,62 @@
     }
   }
 
-  /* ---------- TUESTE (pico) + color global ---------- */
+  /* ---------- TUESTE: cuatro pasos tocables que avanzan solos al llegar ---------- */
   function initRoast() {
     var sec = document.querySelector("[data-roast]");
     if (!sec) return;
-    var bean = sec.querySelector(".bean");
-    var lines = [].slice.call(sec.querySelectorAll("[data-at]"));
-    var current = -1;
-    /* el color se concentra en el paso 2, "Lo tostamos aquí": ahí está el pico */
-    var LEVEL = [[0, 0], [.25, .05], [.55, .88], [.8, .96], [1, 1]];
-    function level(p) {
-      for (var i = 1; i < LEVEL.length; i++) {
-        if (p <= LEVEL[i][0]) {
-          var a = LEVEL[i - 1], b = LEVEL[i];
-          return a[1] + (b[1] - a[1]) * (p - a[0]) / (b[0] - a[0]);
-        }
-      }
-      return 1;
+    var stage = sec.querySelector(".roast-stage");
+    var tabs = [].slice.call(sec.querySelectorAll('[role="tab"]'));
+    var panels = [].slice.call(sec.querySelectorAll('[role="tabpanel"]'));
+    var current = 0, played = false;
+
+    function show(i, focus) {
+      current = i;
+      tabs.forEach(function (t, k) {
+        var on = k === i;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        var bar = t.querySelector(".bar");
+        if (bar) { bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; }
+      });
+      panels.forEach(function (p, k) { p.classList.toggle("is-on", k === i); });
+      stage.setAttribute("data-stage", String(i));
+      if (focus) tabs[i].focus();
     }
+    function stop() { sec.classList.remove("is-playing"); }
+
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { stop(); show(i); });
+      t.addEventListener("keydown", function (e) {
+        var k = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!k) return;
+        e.preventDefault(); stop();
+        show((current + k + tabs.length) % tabs.length, true);
+      });
+      var bar = t.querySelector(".bar");
+      if (bar) bar.addEventListener("animationend", function () {
+        if (!sec.classList.contains("is-playing")) return;
+        if (current < tabs.length - 1) show(current + 1);
+        else stop();
+      });
+    });
+
+    /* arranca solo la primera vez que la sección se ve bien */
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting && !played) {
+          played = true; show(0); sec.classList.add("is-playing"); io.disconnect();
+        }
+      }, { threshold: .45 });
+      io.observe(sec.querySelector(".roast-body"));
+    }
+
+    /* color de la página: verde en la portada, crema en esta parte, espresso después */
     ticks.push(function () {
       var r = sec.getBoundingClientRect();
-      var p;
-      if (r.top > vh * .35) p = 0;
-      else p = pinProgress(sec);
-      var lv = level(p);
-      paint(lv);
-      if (bean) {
-        bean.style.setProperty("--tilt", (-12 + p * 16).toFixed(2) + "deg");
-        bean.style.setProperty("--grow", (.94 + lv * .06).toFixed(3));
-        bean.style.setProperty("--shine", (.08 + lv * .14).toFixed(3));
-      }
-      var step = Math.min(lines.length - 1, Math.floor(p * lines.length * .999));
-      if (step !== current) {
-        lines.forEach(function (li, i) {
-          li.classList.toggle("is-on", i === step);
-        });
-        if (bean && current === 0 && step === 1) {
-          bean.classList.remove("crack"); void bean.getBoundingClientRect(); bean.classList.add("crack");
-        }
-        current = step;
-      }
+      var before = clamp((vh - r.top) / (vh * .7), 0, 1) * .35;
+      var after = clamp((vh * .9 - r.bottom) / (vh * .7), 0, 1);
+      paint(after > 0 ? .35 + after * .65 : before);
     });
   }
 

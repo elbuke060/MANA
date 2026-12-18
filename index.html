@@ -11,7 +11,7 @@
   <meta property="og:image" content="assets/img/local.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235a3520'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='19' fill='%23e9a15a' transform='rotate(-28 32 32)'/%3E%3Cpath d='M27 16c8 8 2 24 10 32' fill='none' stroke='%235a3520' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261218b">
+  <link rel="stylesheet" href="styles.css?v=20261218c">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -72,31 +72,88 @@
       </div>
     </section>
 
-    <!-- TUESTE (pico) · el grano se queda fijo y se tuesta; la página entera cambia con él -->
-    <section class="roast" id="tueste" data-roast>
-      <div class="roast-pin">
-        <svg class="bean" viewBox="0 0 240 320" aria-hidden="true">
-          <defs>
-            <radialGradient id="beanG" cx="36%" cy="30%" r="78%">
-              <stop offset="0" class="st-hi"/>
-              <stop offset=".55" class="st-mid"/>
-              <stop offset="1" class="st-lo"/>
-            </radialGradient>
-            <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
-          </defs>
-          <path class="bean-body" d="M120 16C182 16 224 86 222 168C220 250 176 306 118 304C58 302 18 240 20 160C22 80 62 16 120 16Z"/>
-          <ellipse class="bean-shine" cx="80" cy="100" rx="22" ry="52" transform="rotate(-20 80 100)" filter="url(#soft)"/>
-          <path class="bean-edge" d="M124 36C156 82 104 122 120 170C136 220 106 262 128 290"/>
-          <path class="bean-crease" d="M118 34C150 80 96 120 112 170C128 220 98 262 122 292"/>
-        </svg>
-        <div class="roast-text">
-          <h2 class="roast-title">Del grano a tu taza</h2>
-          <ol class="roast-lines">
-            <li data-at="0"><h3>Llega verde</h3><div class="step-more"><p>Así es el grano cuando sale del fruto rojo del café: duro y sin olor.</p></div></li>
-            <li data-at="1"><h3>Lo tostamos aquí</h3><div class="step-more"><p>Con el calor se vuelve dorado, luego marrón. Recién ahí aparecen el aroma y el sabor.</p></div></li>
-            <li data-at="2"><h3>Reposa unos días</h3><div class="step-more"><p>Como una torta que se deja enfriar antes de cortarla.</p></div></li>
-            <li data-at="3"><h3>Se muele al pedirlo</h3><div class="step-more"><p>Justo antes de prepararte la taza, porque molido pierde el aroma rápido.</p></div></li>
-          </ol>
+    <!-- TUESTE (pico) · cuatro pasos que se tocan; avanzan solos al llegar. El dibujo cambia con cada paso. -->
+    <section class="roast" id="tueste" data-roast aria-labelledby="tueste-t">
+      <div class="roast-head">
+        <h2 id="tueste-t">¿Cómo llega el café a tu taza?</h2>
+        <p>Lo hacemos todo aquí, en Rivero 404. Toca cada paso para verlo.</p>
+      </div>
+      <div class="roast-body">
+        <div class="roast-stage" data-stage="0" aria-hidden="true">
+          <svg viewBox="0 0 400 360">
+            <defs>
+              <radialGradient id="beanG" cx="36%" cy="30%" r="78%">
+                <stop offset="0" class="st-hi"/>
+                <stop offset=".55" class="st-mid"/>
+                <stop offset="1" class="st-lo"/>
+              </radialGradient>
+              <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+              <g id="mini"><ellipse rx="15" ry="20"/><path d="M-2 -16c8 8 -6 18 3 32"/></g>
+            </defs>
+            <g class="s-heat">
+              <path d="M52 300c-14-24 14-34 0-58s14-34 0-58"/>
+              <path d="M348 300c-14-24 14-34 0-58s14-34 0-58"/>
+              <path d="M84 330c-10-18 10-26 0-44"/>
+              <path d="M316 330c-10-18 10-26 0-44"/>
+            </g>
+            <g class="s-bean">
+              <g transform="translate(80 20)">
+                <path class="bean-body" d="M120 16C182 16 224 86 222 168C220 250 176 306 118 304C58 302 18 240 20 160C22 80 62 16 120 16Z"/>
+                <ellipse class="bean-shine" cx="80" cy="100" rx="22" ry="52" transform="rotate(-20 80 100)" filter="url(#soft)"/>
+                <path class="bean-edge" d="M124 36C156 82 104 122 120 170C136 220 106 262 128 290"/>
+                <path class="bean-crease" d="M118 34C150 80 96 120 112 170C128 220 98 262 122 292"/>
+              </g>
+            </g>
+            <g class="s-jar">
+              <path class="jar" d="M130 92h140v20c18 8 26 24 26 44v134c0 22-14 36-36 36H140c-22 0-36-14-36-36V156c0-20 8-36 26-44z"/>
+              <rect class="lid" x="122" y="62" width="156" height="32" rx="8"/>
+              <g class="minis">
+                <use href="#mini" x="160" y="290" transform="rotate(20 160 290)"/><use href="#mini" x="200" y="296"/><use href="#mini" x="240" y="288" transform="rotate(-25 240 288)"/>
+                <use href="#mini" x="180" y="254" transform="rotate(-30 180 254)"/><use href="#mini" x="222" y="252" transform="rotate(35 222 252)"/>
+                <use href="#mini" x="146" y="250" transform="rotate(60 146 250)"/><use href="#mini" x="256" y="248" transform="rotate(-60 256 248)"/>
+                <use href="#mini" x="200" y="216" transform="rotate(10 200 216)"/>
+              </g>
+              <g class="zz"><path d="M300 70h18l-18 20h18"/><path d="M326 40h12l-12 14h12"/></g>
+            </g>
+            <g class="s-grind">
+              <path class="pile" d="M40 318c30-60 70-92 110-92s80 32 110 92z"/>
+              <g class="grains"><circle cx="90" cy="292" r="3"/><circle cx="120" cy="270" r="2.5"/><circle cx="150" cy="252" r="3"/><circle cx="182" cy="272" r="2.5"/><circle cx="210" cy="296" r="3"/><circle cx="140" cy="300" r="2.5"/><circle cx="170" cy="306" r="3"/><circle cx="110" cy="306" r="2"/><circle cx="232" cy="306" r="2"/></g>
+              <path class="cup" d="M262 236h98v34c0 30-22 50-49 50s-49-20-49-50z"/>
+              <path class="handle" d="M360 248c22 0 22 34 0 34"/>
+              <ellipse class="crema" cx="311" cy="237" rx="44" ry="7"/>
+              <g class="steam2"><path d="M292 214c-10-16 10-24 0-42"/><path d="M318 208c-10-16 10-24 0-42"/></g>
+            </g>
+          </svg>
+        </div>
+        <div class="roast-panel">
+          <div class="steps" role="tablist" aria-label="Pasos del café">
+            <button type="button" role="tab" id="t0" aria-controls="p0" aria-selected="true" data-step="0"><span class="n">1</span>Llega verde<i class="bar"></i></button>
+            <button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1" data-step="1"><span class="n">2</span>Lo tostamos<i class="bar"></i></button>
+            <button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" data-step="2"><span class="n">3</span>Reposa<i class="bar"></i></button>
+            <button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" data-step="3"><span class="n">4</span>Se muele<i class="bar"></i></button>
+          </div>
+          <div class="panels">
+            <div class="panel is-on" role="tabpanel" id="p0" aria-labelledby="t0">
+              <h3>Llega verde.</h3>
+              <p>El café es la semilla de una fruta roja. Así llega a Maná: verde, duro y casi sin olor. Todavía no se puede tomar.</p>
+              <p class="note">Verde · duro · casi sin olor</p>
+            </div>
+            <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1">
+              <h3>Lo tostamos aquí.</h3>
+              <p>Lo ponemos en la tostadora. Con el calor pasa de verde a dorado y luego a marrón. Ahí aparecen el aroma y el sabor del café.</p>
+              <p class="note">Más tostado = más oscuro y más intenso</p>
+            </div>
+            <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2">
+              <h3>Reposa unos días.</h3>
+              <p>Recién tostado todavía suelta gases. Lo dejamos descansar unos días, como una torta que se deja enfriar antes de cortarla.</p>
+              <p class="note">Así el sabor se asienta</p>
+            </div>
+            <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3">
+              <h3>Se muele al pedirlo.</h3>
+              <p>Lo molemos justo antes de prepararte la taza, porque el café molido pierde su aroma rápido.</p>
+              <p class="note">Grano entero dura más · molido se apaga pronto</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -180,6 +237,6 @@
     </section>
   </main>
 
-  <script src="main.js?v=20261218b" defer></script>
+  <script src="main.js?v=20261218c" defer></script>
 </body>
 </html>
