@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Maná — Café y tostaduría · Rivero 404, Arequipa</title>
-  <meta name="description" content="Cafetería en Calle Rivero 404, Arequipa. Tostamos nuestro café aquí y hacemos nuestros postres y sándwiches. Lunes a sábado, de 9 a. m. a 9 p. m.">
-  <meta name="theme-color" content="#ffffff">
-  <meta property="og:title" content="Maná — Café y tostaduría en Arequipa">
+  <title>Maná · Café y tostaduría · Rivero 404, Arequipa</title>
+  <meta name="description" content="Cafetería y tostaduría en Calle Rivero 404, Arequipa. Tostamos aquí el café que servimos. Lunes a sábado, de 9 a. m. a 9 p. m.">
+  <meta name="theme-color" content="#eef1e4">
+  <meta property="og:title" content="Maná · Café y tostaduría en Arequipa">
   <meta property="og:description" content="Tostamos el café que te servimos. Calle Rivero 404, Arequipa.">
   <meta property="og:image" content="assets/img/local.jpg">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23B43A2E'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='19' fill='none' stroke='%23fff' stroke-width='4' transform='rotate(-28 32 32)'/%3E%3Cpath d='M27 17c8 7 2 23 10 30' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/fonts/font.css?v=20261217c">
-  <link rel="stylesheet" href="styles.css?v=20261217c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235a3520'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='19' fill='%23e9a15a' transform='rotate(-28 32 32)'/%3E%3Cpath d='M27 16c8 8 2 24 10 32' fill='none' stroke='%235a3520' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261218">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -29,118 +29,93 @@
 <body>
   <a class="skip" href="#carta">Ir a la carta</a>
 
-  <header class="bar" data-bar>
-    <a class="brand" href="#inicio" rel="home">Maná</a>
-    <nav class="links" aria-label="Principal">
-      <a href="#carta">Carta</a>
-      <a href="#horario">Horario</a>
-      <a href="#llegar">Cómo llegar</a>
-    </nav>
-    <a class="bar-wa" href="https://wa.me/51933917960" target="_blank" rel="noopener">WhatsApp</a>
+  <header class="bar">
+    <a class="mark" href="#llegada" aria-label="Maná, inicio">MANÁ</a>
+    <a class="bar-cta" href="https://wa.me/51933917960" target="_blank" rel="noopener">Escríbenos</a>
   </header>
 
+  <!-- Firma: índice de tueste. La línea se llena con el punto de tueste de la página; cada nombre salta a su parte. -->
+  <nav class="roast-rail" aria-label="Secciones" data-rail>
+    <span class="rail-track" aria-hidden="true"><span class="rail-fill" data-rail-fill></span></span>
+    <a href="#llegada">Inicio</a>
+    <a href="#tueste">El tueste</a>
+    <a href="#carta">La vitrina</a>
+    <a href="#visita">Visítanos</a>
+  </nav>
+
   <main>
-    <!-- 1 · Apertura -->
-    <section class="open" id="inicio">
-      <h1 class="open-title">
-        <span class="ln"><span>Tostamos el café</span></span>
-        <span class="ln"><span>que te servimos.</span></span>
-      </h1>
-      <div class="open-text">
-        <p>Una cafetería en la calle Rivero, cerca del centro de Arequipa. El café lo tostamos aquí; los postres y los sándwiches también son nuestros.</p>
-        <p class="now" data-status>Lunes a sábado, de 9 a. m. a 9 p. m.</p>
+    <!-- LLEGADA · capas independientes: nombre, local, taza, enredaderas, vapor -->
+    <section class="arrive" id="llegada" data-arrive>
+      <div class="stage">
+        <p class="wordmark plane" data-depth="0.15" aria-hidden="true">MANÁ</p>
+        <svg class="steam plane" data-depth="0.35" viewBox="0 0 120 220" aria-hidden="true">
+          <path d="M40 210c-18-30 22-44 4-78s20-46 6-80"/>
+          <path d="M70 214c-16-34 24-46 6-82s18-44 8-76"/>
+        </svg>
+        <figure class="card card-local plane" data-depth="0.4">
+          <img src="assets/img/local.jpg" alt="Mesa de Maná junto a la ventana: latte en taza rosada, café helado, postre de chocolate, plantas colgantes y la vitrina de postres" width="361" height="640" fetchpriority="high">
+        </figure>
+        <figure class="card card-cup plane" data-depth="0.75">
+          <img src="assets/img/latte-mana.jpg" alt="Manos alrededor de una taza de latte con una hoja dibujada en la espuma" width="640" height="427">
+        </figure>
+        <svg class="vines plane" data-depth="1.25" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+          <g class="vine v1"><path d="M120 0c6 70-14 130 4 210"/><ellipse cx="110" cy="70" rx="13" ry="7" transform="rotate(-35 110 70)"/><ellipse cx="132" cy="120" rx="14" ry="7" transform="rotate(30 132 120)"/><ellipse cx="114" cy="170" rx="12" ry="6" transform="rotate(-25 114 170)"/><ellipse cx="128" cy="205" rx="10" ry="5" transform="rotate(20 128 205)"/></g>
+          <g class="vine v2"><path d="M300 0c-8 50 10 90-2 140"/><ellipse cx="292" cy="44" rx="12" ry="6" transform="rotate(-30 292 44)"/><ellipse cx="310" cy="92" rx="12" ry="6" transform="rotate(35 310 92)"/><ellipse cx="296" cy="132" rx="10" ry="5" transform="rotate(-20 296 132)"/></g>
+          <g class="vine v3"><path d="M1180 0c10 90-12 170 6 280"/><ellipse cx="1170" cy="60" rx="14" ry="7" transform="rotate(-35 1170 60)"/><ellipse cx="1194" cy="118" rx="14" ry="7" transform="rotate(30 1194 118)"/><ellipse cx="1176" cy="180" rx="13" ry="6" transform="rotate(-25 1176 180)"/><ellipse cx="1192" cy="236" rx="11" ry="6" transform="rotate(25 1192 236)"/><ellipse cx="1182" cy="272" rx="9" ry="5" transform="rotate(-15 1182 272)"/></g>
+          <g class="vine v4"><path d="M1330 0c-6 40 8 80-4 120"/><ellipse cx="1322" cy="40" rx="11" ry="6" transform="rotate(-30 1322 40)"/><ellipse cx="1338" cy="84" rx="11" ry="6" transform="rotate(30 1338 84)"/></g>
+        </svg>
+        <div class="arrive-copy">
+        <h1>Tostamos el café que te servimos.</h1>
+        <p>Cafetería y tostaduría en la calle Rivero, cerca del centro de Arequipa. Espresso, cappuccino, latte, café helado y postres hechos aquí.</p>
+        <p class="status" data-status>Lunes a sábado, de 9 a. m. a 9 p. m.</p>
       </div>
-      <div class="open-actions">
-        <a class="btn" href="#llegar">Cómo llegar</a>
-        <a class="link" href="#carta">Ver la carta</a>
       </div>
-      <figure class="open-work" data-open-work>
-        <img src="assets/img/local.jpg" alt="Una mesa de Maná con latte, café helado y un postre de chocolate; atrás, la vitrina y las plantas colgantes" width="361" height="640" fetchpriority="high">
-      </figure>
     </section>
 
-    <!-- 2 · Una idea (las palabras se llenan con el scroll) -->
-    <section class="idea" aria-labelledby="idea-t">
-      <h2 id="idea-t" class="idea-text" data-fill>El café es la semilla de una fruta roja. Llega a Maná verde y sin aroma. Aquí lo tostamos, y recién entonces huele a café.</h2>
-    </section>
-
-    <!-- 3 · El tueste (el grano cambia de color con el scroll) -->
+    <!-- TUESTE (pico) · el grano se queda fijo y se tuesta; la página entera cambia con él -->
     <section class="roast" id="tueste" data-roast>
-      <div class="roast-stage">
-        <div class="bean-wrap" aria-hidden="true">
-          <svg class="bean" viewBox="0 0 240 320">
-            <ellipse class="bean-body" cx="120" cy="160" rx="92" ry="132"/>
-            <path class="bean-crease" d="M104 40c44 46 -14 150 32 240"/>
-            <ellipse class="bean-shine" cx="82" cy="104" rx="18" ry="40" transform="rotate(-18 82 104)"/>
-          </svg>
-          <p class="bean-label" data-bean-label>Verde</p>
-        </div>
+      <div class="roast-pin">
+        <svg class="bean" viewBox="0 0 240 320" aria-hidden="true">
+          <ellipse class="bean-body" cx="120" cy="160" rx="92" ry="132"/>
+          <path class="bean-crease" d="M104 40c44 46 -14 150 32 240"/>
+          <ellipse class="bean-shine" cx="82" cy="104" rx="18" ry="40" transform="rotate(-18 82 104)"/>
+        </svg>
+        <ol class="roast-lines">
+          <li data-at="0"><h2>Llega verde.</h2><p>Así es el grano cuando sale del fruto rojo del café: duro y sin olor.</p></li>
+          <li data-at="1"><h2>Lo tostamos aquí.</h2><p>Con el calor se vuelve dorado, luego marrón. Recién ahí aparecen el aroma y el sabor.</p></li>
+          <li data-at="2"><h2>Reposa unos días.</h2><p>Como una torta que se deja enfriar antes de cortarla.</p></li>
+          <li data-at="3"><h2>Se muele al pedirlo.</h2><p>Justo antes de prepararte la taza, porque molido pierde el aroma rápido.</p></li>
+        </ol>
       </div>
-      <ol class="roast-steps">
-        <li data-step="0">
-          <h3>Llega verde</h3>
-          <p>Así es el grano cuando sale del fruto: verde, duro y sin olor a café.</p>
-        </li>
-        <li data-step="1">
-          <h3>Lo tostamos aquí</h3>
-          <p>Con el calor se vuelve dorado y después marrón. En ese momento aparecen el aroma y el sabor.</p>
-        </li>
-        <li data-step="2">
-          <h3>Descansa unos días</h3>
-          <p>Recién tostado necesita reposar, como una torta que se deja enfriar antes de cortarla.</p>
-        </li>
-        <li data-step="3">
-          <h3>Se muele al pedirlo</h3>
-          <p>Lo molemos justo antes de prepararte la taza, porque molido pierde el aroma rápido.</p>
-        </li>
-      </ol>
     </section>
 
-    <!-- 4 · Una taza -->
-    <section class="cup">
-      <figure class="cup-work reveal-img">
-        <img src="assets/img/latte-mana.jpg" alt="Manos sosteniendo una taza de latte con una hoja dibujada en la espuma" width="640" height="427" loading="lazy">
-      </figure>
-      <p class="cup-text reveal">Espresso, americano, cappuccino, latte, café helado y el filtrado del día. Pregunta en la barra qué café estamos sirviendo esta semana.</p>
-    </section>
-
-    <!-- 5 · Carta -->
-    <section class="menu" id="carta" aria-labelledby="carta-t">
-      <h2 id="carta-t" class="menu-title reveal">Para acompañar el café</h2>
-      <!-- EDITAR: nombres tomados de las fotos de Instagram; agrega o cambia platos y precios -->
-      <div class="menu-grid">
-        <ul class="menu-list" data-menu>
-          <li><button type="button" data-pick="0" aria-pressed="true"><span class="dish">Torta de chocolate con almendras</span><img src="assets/img/torta.jpg" alt="" loading="lazy" width="361" height="640"></button></li>
-          <li><button type="button" data-pick="1" aria-pressed="false"><span class="dish">Pancake con frutos rojos</span><img src="assets/img/pancake.jpg" alt="" loading="lazy" width="480" height="640"></button></li>
-          <li><button type="button" data-pick="2" aria-pressed="false"><span class="dish">Tiramisú en frasco</span><img src="assets/img/tiramisu.jpg" alt="" loading="lazy" width="640" height="480"></button></li>
-          <li><button type="button" data-pick="3" aria-pressed="false"><span class="dish">Sándwich en pan artesanal</span><img src="assets/img/sandwich.jpg" alt="" loading="lazy" width="640" height="480"></button></li>
-          <li><button type="button" data-pick="4" aria-pressed="false"><span class="dish">Croquetas</span><img src="assets/img/croquetas.jpg" alt="" loading="lazy" width="480" height="640"></button></li>
-          <li><button type="button" data-pick="5" aria-pressed="false"><span class="dish">Cazuela con pan tostado</span><img src="assets/img/cazuela.jpg" alt="" loading="lazy" width="640" height="480"></button></li>
+    <!-- CARTA · vitrina que pasa de lado con el scroll -->
+    <section class="case" id="carta" aria-labelledby="carta-t" data-case>
+      <div class="case-pin">
+        <h2 id="carta-t" class="case-title">En la vitrina</h2>
+        <!-- EDITAR: nombres y detalles tomados de las fotos de Instagram; agrega precios si quieres -->
+        <ul class="case-track" data-track>
+          <li class="item"><figure><img src="assets/img/latte-mana.jpg" alt="Latte con arte en la espuma" width="640" height="427" loading="lazy"></figure>
+            <p class="label"><b>Latte</b> Espresso con leche vaporizada. <span>Café</span></p></li>
+          <li class="item tall"><figure><img src="assets/img/torta.jpg" alt="Torta cubierta de chocolate con almendras" width="361" height="640" loading="lazy"></figure>
+            <p class="label"><b>Torta de chocolate</b> Cobertura de chocolate y almendras. <span>Dulce</span></p></li>
+          <li class="item"><figure><img src="assets/img/sandwich.jpg" alt="Sándwich en pan artesanal sobre una tabla" width="640" height="480" loading="lazy"></figure>
+            <p class="label"><b>Sándwich</b> En pan artesanal, con lechuga. <span>Salado</span></p></li>
+          <li class="item tall"><figure><img src="assets/img/pancake.jpg" alt="Pancake con crema y salsa de frutos rojos" width="480" height="640" loading="lazy"></figure>
+            <p class="label"><b>Pancake</b> Crema y frutos rojos. <span>Dulce</span></p></li>
+          <li class="item"><figure><img src="assets/img/tiramisu.jpg" alt="Tiramisú en frasco de vidrio con lazo" width="640" height="480" loading="lazy"></figure>
+            <p class="label"><b>Tiramisú</b> En frasco, con cacao encima. <span>Dulce</span></p></li>
+          <li class="item tall"><figure><img src="assets/img/croquetas.jpg" alt="Croquetas doradas alrededor de una salsa" width="480" height="640" loading="lazy"></figure>
+            <p class="label"><b>Croquetas</b> Doradas, con salsa al centro. <span>Salado</span></p></li>
+          <li class="item"><figure><img src="assets/img/cazuela.jpg" alt="Cazuela con queso y pan tostado" width="640" height="480" loading="lazy"></figure>
+            <p class="label"><b>Cazuela</b> Con queso y pan tostado. <span>Salado</span></p></li>
         </ul>
-        <div class="menu-frame">
-          <img class="is-on" src="assets/img/torta.jpg" alt="Torta cubierta de chocolate con almendras" width="361" height="640" loading="lazy">
-          <img src="assets/img/pancake.jpg" alt="Pancake esponjoso con crema y salsa de frutos rojos" width="480" height="640" loading="lazy">
-          <img src="assets/img/tiramisu.jpg" alt="Tiramisú servido en un frasco de vidrio con lazo" width="640" height="480" loading="lazy">
-          <img src="assets/img/sandwich.jpg" alt="Sándwich en pan artesanal sobre una tabla de madera" width="640" height="480" loading="lazy">
-          <img src="assets/img/croquetas.jpg" alt="Croquetas doradas alrededor de una salsa" width="480" height="640" loading="lazy">
-          <img src="assets/img/cazuela.jpg" alt="Cazuela caliente con queso y pan tostado al lado" width="640" height="480" loading="lazy">
-        </div>
       </div>
-      <p class="menu-note reveal">Los postres cambian según el día. Escríbenos si quieres separar algo.</p>
     </section>
 
-    <!-- 6 · Rollo de canela -->
+    <!-- ROLLO · se descubre con un barrido; sabores que se pueden tocar -->
     <section class="roll" aria-labelledby="roll-t">
-      <div class="roll-copy">
-        <h2 id="roll-t" class="reveal">El rollo de canela ahora es más grande y más suave.</h2>
-        <p class="reveal">Viene en dos sabores. Toca uno para verlo.</p>
-        <div class="flavors reveal" role="group" aria-label="Sabores">
-          <button type="button" class="flavor is-on" data-flavor="berry" aria-pressed="true"><span class="sw berry" aria-hidden="true"></span>Frutos rojos</button>
-          <button type="button" class="flavor" data-flavor="caramel" aria-pressed="false"><span class="sw caramel" aria-hidden="true"></span>Caramelo con pecanas</button>
-        </div>
-        <a class="btn reveal" href="https://wa.me/51933917960?text=Hola%20Man%C3%A1%2C%20quisiera%20separar%20rollos%20de%20canela" target="_blank" rel="noopener">Separar por WhatsApp</a>
-      </div>
-      <div class="roll-art" data-roll="berry" aria-hidden="true">
+      <div class="roll-art wipe" data-roll="berry" aria-hidden="true">
         <svg viewBox="0 0 200 200">
           <circle class="r-base" cx="100" cy="100" r="88"/>
           <path class="r-swirl" d="M100 100m0-6a6 6 0 1 1-6 6 14 14 0 0 1 14-14 22 22 0 0 1 22 22 30 30 0 0 1-30 30 38 38 0 0 1-38-38 46 46 0 0 1 46-46 54 54 0 0 1 54 54 62 62 0 0 1-62 62 70 70 0 0 1-70-70"/>
@@ -148,54 +123,51 @@
           <g class="r-top"><circle cx="76" cy="58" r="5"/><circle cx="130" cy="80" r="6"/><circle cx="62" cy="118" r="5"/><circle cx="140" cy="128" r="5"/><circle cx="104" cy="150" r="6"/><circle cx="98" cy="84" r="4"/></g>
         </svg>
       </div>
-    </section>
-
-    <!-- 7 · Café para llevar -->
-    <section class="takeaway">
-      <h2 class="reveal">Llévate el café que tostamos.</h2>
-      <p class="reveal">En grano o molido para tu cafetera: prensa francesa, italiana, de goteo o espresso. Pídelo por WhatsApp y lo recoges en la tienda.</p>
-      <a class="link reveal" href="https://wa.me/51933917960?text=Hola%20Man%C3%A1%2C%20quisiera%20pedir%20caf%C3%A9%20para%20llevar" target="_blank" rel="noopener">Pedir café para llevar</a>
-    </section>
-
-    <!-- 8 · Horario -->
-    <section class="hours" id="horario" aria-labelledby="horario-t">
-      <h2 id="horario-t" class="reveal">Horario</h2>
-      <dl class="hours-list reveal">
-        <div><dt>Lunes a sábado</dt><dd>9:00 a. m. – 9:00 p. m.</dd></div>
-        <div><dt>Domingo</dt><dd>Cerrado</dd></div>
-      </dl>
-      <p class="hours-now" data-status-long></p>
-    </section>
-
-    <!-- 9 · Cómo llegar -->
-    <section class="route" id="llegar" aria-labelledby="llegar-t">
-      <div class="route-map reveal-img">
-        <iframe title="Mapa de Calle Rivero 404, Arequipa" src="https://www.google.com/maps?q=Calle+Rivero+404,+Arequipa,+Peru&amp;z=17&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      </div>
-      <div class="route-copy">
-        <h2 id="llegar-t" class="reveal">Calle Rivero 404, Arequipa</h2>
-        <p class="reveal">Cerca del centro histórico. Puedes venir caminando desde la Plaza de Armas.</p>
-        <a class="btn reveal" href="https://www.google.com/maps/search/?api=1&amp;query=Calle+Rivero+404+Arequipa" target="_blank" rel="noopener">Abrir en Google Maps</a>
+      <div class="roll-copy">
+        <h2 id="roll-t" class="in">El rollo de canela, ahora más grande y más suave.</h2>
+        <div class="flavors in" role="group" aria-label="Elige un sabor">
+          <button type="button" class="flavor is-on" data-flavor="berry" aria-pressed="true"><span class="sw berry" aria-hidden="true"></span>Frutos rojos</button>
+          <button type="button" class="flavor" data-flavor="caramel" aria-pressed="false"><span class="sw caramel" aria-hidden="true"></span>Caramelo con pecanas</button>
+        </div>
+        <a class="btn in" href="https://wa.me/51933917960?text=Hola%20Man%C3%A1%2C%20quisiera%20separar%20rollos%20de%20canela" target="_blank" rel="noopener">Separar por WhatsApp</a>
       </div>
     </section>
 
-    <!-- 10 · Contacto -->
-    <section class="contact">
-      <h2 class="contact-title reveal">Escríbenos.</h2>
-      <div class="contact-rows reveal">
-        <a href="https://wa.me/51933917960" target="_blank" rel="noopener"><span>WhatsApp</span><span>933 917 960</span></a>
-        <a href="mailto:cafeteriamana@hotmail.com"><span>Correo</span><span>cafeteriamana@hotmail.com</span></a>
-        <a href="https://www.instagram.com/cafeteria.mana/" target="_blank" rel="noopener"><span>Instagram</span><span>@cafeteria.mana</span></a>
-        <a href="https://www.facebook.com/profile.php?id=100063570980581" target="_blank" rel="noopener"><span>Facebook</span><span>Cafetería Maná</span></a>
+    <!-- PARA LLEVAR · pausa breve -->
+    <section class="bag" aria-labelledby="bag-t">
+      <h2 id="bag-t" class="in">El café que tostamos, para tu casa.</h2>
+      <p class="in">En grano o molido para tu cafetera: prensa francesa, italiana, de goteo o espresso. Pídelo por WhatsApp y lo recoges en Rivero 404.</p>
+    </section>
+
+    <!-- VISITA · cierre que se queda quieto -->
+    <section class="visit" id="visita" aria-labelledby="visita-t">
+      <h2 id="visita-t" class="visit-title">Calle <span class="nw">Rivero 404,</span><br>Arequipa.</h2>
+      <div class="visit-grid">
+        <div class="visit-facts">
+          <p class="status big" data-status-long aria-live="polite">Lunes a sábado, de 9 a. m. a 9 p. m.</p>
+          <dl>
+            <div><dt>Lunes a sábado</dt><dd>9:00 a. m. a 9:00 p. m.</dd></div>
+            <div><dt>Domingo</dt><dd>Cerrado</dd></div>
+            <div><dt>WhatsApp</dt><dd><a href="https://wa.me/51933917960" target="_blank" rel="noopener">933 917 960</a></dd></div>
+            <div><dt>Correo</dt><dd><a href="mailto:cafeteriamana@hotmail.com">cafeteriamana@hotmail.com</a></dd></div>
+          </dl>
+          <div class="visit-actions">
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Calle+Rivero+404+Arequipa" target="_blank" rel="noopener">Cómo llegar</a>
+            <a class="btn ghost" href="https://wa.me/51933917960" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          </div>
+        </div>
+        <div class="visit-map">
+          <iframe title="Mapa de Calle Rivero 404, Arequipa" src="https://www.google.com/maps?q=Calle+Rivero+404,+Arequipa,+Peru&amp;z=17&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
       </div>
+      <footer class="foot">
+        <a href="https://www.instagram.com/cafeteria.mana/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/profile.php?id=100063570980581" target="_blank" rel="noopener">Facebook</a>
+        <span>Fotos: Cafetería Maná</span>
+      </footer>
     </section>
   </main>
 
-  <footer class="foot">
-    <span>Maná · Café y tostaduría · Arequipa</span>
-    <span>Fotos de Cafetería Maná</span>
-  </footer>
-
-  <script src="main.js?v=20261217c" defer></script>
+  <script src="main.js?v=20261218" defer></script>
 </body>
 </html>
