@@ -42,8 +42,8 @@
     return stops[stops.length - 1][1];
   }
   function S(list) { return list.map(function (s) { return [s[0], hex(s[1])]; }); }
-  var GROUND = S([[0, "#e8edd9"], [.3, "#efe3bf"], [.48, "#d9a35a"], [.6, "#8a5530"], [.78, "#3c2417"], [1, "#1d120c"]]);
-  var BEAN = S([[0, "#9aae6b"], [.3, "#d0ab62"], [.48, "#b06f35"], [.66, "#6e3f20"], [.85, "#4f2d18"], [1, "#46291a"]]);
+  var GROUND = S([[0, "#e8edd9"], [.35, "#f0ead8"], [.55, "#dfcbab"], [.7, "#7a553b"], [.85, "#3a2517"], [1, "#1d120c"]]);
+  var BEAN = S([[0, "#9fb26e"], [.3, "#cdb06a"], [.5, "#b4763c"], [.7, "#7a4524"], [.9, "#55301a"], [1, "#4a2a17"]]);
   function lum(c) {
     var v = c.map(function (x) { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); });
     return .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
@@ -85,7 +85,7 @@
 
     function place() {
       var p = pinProgress(sec);
-      var lift = vh * .42;
+      var lift = vh * .28;
       for (var i = 0; i < planes.length; i++) {
         var o = planes[i];
         var y = -p * o.d * lift + py * o.d * 12;
@@ -122,7 +122,7 @@
     var lines = [].slice.call(sec.querySelectorAll("[data-at]"));
     var current = -1;
     /* el color se concentra en el paso 2, "Lo tostamos aquí": ahí está el pico */
-    var LEVEL = [[0, 0], [.22, .06], [.3, .12], [.5, .86], [.75, .95], [1, 1]];
+    var LEVEL = [[0, 0], [.25, .05], [.55, .88], [.8, .96], [1, 1]];
     function level(p) {
       for (var i = 1; i < LEVEL.length; i++) {
         if (p <= LEVEL[i][0]) {
@@ -140,16 +140,14 @@
       var lv = level(p);
       paint(lv);
       if (bean) {
-        bean.style.setProperty("--tilt", (-22 + p * 38).toFixed(2) + "deg");
-        bean.style.setProperty("--grow", (.9 + lv * .12).toFixed(3));
-        bean.style.setProperty("--shine", (.18 - lv * .08).toFixed(3));
+        bean.style.setProperty("--tilt", (-12 + p * 16).toFixed(2) + "deg");
+        bean.style.setProperty("--grow", (.94 + lv * .06).toFixed(3));
+        bean.style.setProperty("--shine", (.08 + lv * .14).toFixed(3));
       }
       var step = Math.min(lines.length - 1, Math.floor(p * lines.length * .999));
       if (step !== current) {
         lines.forEach(function (li, i) {
           li.classList.toggle("is-on", i === step);
-          li.classList.toggle("was", i < step);
-          li.setAttribute("aria-hidden", i === step ? "false" : "true");
         });
         if (bean && current === 0 && step === 1) {
           bean.classList.remove("crack"); void bean.getBoundingClientRect(); bean.classList.add("crack");

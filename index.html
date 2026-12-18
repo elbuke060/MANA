@@ -11,7 +11,7 @@
   <meta property="og:image" content="assets/img/local.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235a3520'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='19' fill='%23e9a15a' transform='rotate(-28 32 32)'/%3E%3Cpath d='M27 16c8 8 2 24 10 32' fill='none' stroke='%235a3520' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261218">
+  <link rel="stylesheet" href="styles.css?v=20261218b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -76,16 +76,28 @@
     <section class="roast" id="tueste" data-roast>
       <div class="roast-pin">
         <svg class="bean" viewBox="0 0 240 320" aria-hidden="true">
-          <ellipse class="bean-body" cx="120" cy="160" rx="92" ry="132"/>
-          <path class="bean-crease" d="M104 40c44 46 -14 150 32 240"/>
-          <ellipse class="bean-shine" cx="82" cy="104" rx="18" ry="40" transform="rotate(-18 82 104)"/>
+          <defs>
+            <radialGradient id="beanG" cx="36%" cy="30%" r="78%">
+              <stop offset="0" class="st-hi"/>
+              <stop offset=".55" class="st-mid"/>
+              <stop offset="1" class="st-lo"/>
+            </radialGradient>
+            <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+          </defs>
+          <path class="bean-body" d="M120 16C182 16 224 86 222 168C220 250 176 306 118 304C58 302 18 240 20 160C22 80 62 16 120 16Z"/>
+          <ellipse class="bean-shine" cx="80" cy="100" rx="22" ry="52" transform="rotate(-20 80 100)" filter="url(#soft)"/>
+          <path class="bean-edge" d="M124 36C156 82 104 122 120 170C136 220 106 262 128 290"/>
+          <path class="bean-crease" d="M118 34C150 80 96 120 112 170C128 220 98 262 122 292"/>
         </svg>
-        <ol class="roast-lines">
-          <li data-at="0"><h2>Llega verde.</h2><p>Así es el grano cuando sale del fruto rojo del café: duro y sin olor.</p></li>
-          <li data-at="1"><h2>Lo tostamos aquí.</h2><p>Con el calor se vuelve dorado, luego marrón. Recién ahí aparecen el aroma y el sabor.</p></li>
-          <li data-at="2"><h2>Reposa unos días.</h2><p>Como una torta que se deja enfriar antes de cortarla.</p></li>
-          <li data-at="3"><h2>Se muele al pedirlo.</h2><p>Justo antes de prepararte la taza, porque molido pierde el aroma rápido.</p></li>
-        </ol>
+        <div class="roast-text">
+          <h2 class="roast-title">Del grano a tu taza</h2>
+          <ol class="roast-lines">
+            <li data-at="0"><h3>Llega verde</h3><div class="step-more"><p>Así es el grano cuando sale del fruto rojo del café: duro y sin olor.</p></div></li>
+            <li data-at="1"><h3>Lo tostamos aquí</h3><div class="step-more"><p>Con el calor se vuelve dorado, luego marrón. Recién ahí aparecen el aroma y el sabor.</p></div></li>
+            <li data-at="2"><h3>Reposa unos días</h3><div class="step-more"><p>Como una torta que se deja enfriar antes de cortarla.</p></div></li>
+            <li data-at="3"><h3>Se muele al pedirlo</h3><div class="step-more"><p>Justo antes de prepararte la taza, porque molido pierde el aroma rápido.</p></div></li>
+          </ol>
+        </div>
       </div>
     </section>
 
@@ -168,6 +180,6 @@
     </section>
   </main>
 
-  <script src="main.js?v=20261218" defer></script>
+  <script src="main.js?v=20261218b" defer></script>
 </body>
 </html>

@@ -167,26 +167,31 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 
 /* ---------- TUESTE (pico): el grano queda fijo y se tuesta ---------- */
 .roast { position: relative; padding: 16svh 0; }
-.js .roast { height: 460svh; padding: 0; }
+.js .roast { height: 320svh; padding: 0; }
 .roast-pin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4vw; padding: 0 var(--pad) 0 calc(var(--pad) + var(--rail)); }
 .js .roast-pin { position: sticky; top: 0; height: 100svh; }
-.bean { width: min(30rem, 34vw); justify-self: center; overflow: visible; filter: drop-shadow(0 34px 30px rgba(20, 12, 4, .3)); rotate: var(--tilt, -18deg); scale: var(--grow, .92); }
-.bean-body { fill: var(--bean); }
-.bean-crease { fill: none; stroke: color-mix(in srgb, var(--bean) 55%, #000); stroke-width: 9; stroke-linecap: round; }
-.bean-shine { fill: #fff; opacity: var(--shine, .14); }
-.bean.crack { animation: crack .55s var(--ease); }
-@keyframes crack { 30% { transform: scale(1.07) rotate(3deg); } 60% { transform: scale(.98) rotate(-1deg); } }
+.bean { width: min(26rem, 30vw); justify-self: center; overflow: visible; filter: drop-shadow(0 30px 28px rgba(20, 12, 4, .28)); rotate: var(--tilt, -12deg); scale: var(--grow, .94); }
+.bean-body { fill: url(#beanG); }
+.st-hi { stop-color: color-mix(in srgb, var(--bean) 72%, #fff); }
+.st-mid { stop-color: var(--bean); }
+.st-lo { stop-color: color-mix(in srgb, var(--bean) 62%, #000); }
+.bean-crease { fill: none; stroke: color-mix(in srgb, var(--bean) 45%, #000); stroke-width: 8; stroke-linecap: round; }
+.bean-edge { fill: none; stroke: color-mix(in srgb, var(--bean) 70%, #fff); stroke-width: 3; stroke-linecap: round; opacity: .55; }
+.bean-shine { fill: #fff; opacity: var(--shine, .1); }
+.bean.crack { animation: crack .5s var(--ease); }
+@keyframes crack { 35% { transform: scale(1.04) rotate(2deg); } }
 
-.roast-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 3rem; }
-.roast-lines h2 { font-size: clamp(2.6rem, 5vw, 5.4rem); }
-.roast-lines p { margin-top: 1.1rem; max-width: 26rem; font-size: 1.2rem; color: var(--ink-soft); }
-.js .roast-lines { display: block; position: relative; height: 22rem; }
-.js .roast-lines li {
-  position: absolute; inset: 0 0 auto; opacity: 0; translate: 0 2.2rem;
-  transition: opacity .45s ease-out, translate .7s var(--ease);
-}
-.js .roast-lines li.is-on { opacity: 1; translate: 0 0; }
-.js .roast-lines li.was { translate: 0 -2.2rem; }
+.roast-title { font-size: clamp(2.4rem, 4.4vw, 4.6rem); margin-bottom: 2rem; }
+.roast-lines { list-style: none; margin: 0; padding: 0; max-width: 34rem; }
+.roast-lines li { padding: 1.1rem 0; border-top: 1px solid var(--line); }
+.roast-lines li:last-child { border-bottom: 1px solid var(--line); }
+.roast-lines h3 { margin: 0; font-size: clamp(1.5rem, 2.4vw, 2.2rem); font-weight: 750; letter-spacing: -.025em; line-height: 1.1; }
+.roast-lines p { padding-top: .6rem; font-size: 1.1rem; color: var(--ink-soft); max-width: 28rem; }
+.js .roast-lines li { opacity: .38; transition: opacity .5s ease; }
+.js .roast-lines li.is-on { opacity: 1; }
+.js .step-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease); }
+.js .step-more > p { overflow: hidden; min-height: 0; }
+.js .roast-lines li.is-on .step-more { grid-template-rows: 1fr; }
 
 /* ---------- CARTA: vitrina que pasa de lado ---------- */
 .case { position: relative; padding: 16svh 0 12svh; }
@@ -290,12 +295,14 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
   .arrive-copy h1 { font-size: clamp(2.4rem, 10.5vw, 3.4rem); }
   .arrive-copy p { font-size: 1rem; margin-top: .9rem; }
 
-  .js .roast { height: 380svh; }
+  .js .roast { height: 300svh; }
   .roast-pin, .js .roast-pin { grid-template-columns: 1fr; align-content: center; gap: 2.5rem; padding: var(--bar) var(--pad) 0; }
-  .bean { width: min(15rem, 50vw); }
-  .js .roast-lines { height: 15rem; }
-  .roast-lines h2 { font-size: clamp(2.2rem, 10vw, 3rem); }
-  .roast-lines p { font-size: 1.05rem; }
+  .roast-pin, .js .roast-pin { gap: 1.2rem; }
+  .bean { width: min(8.5rem, 30vw); }
+  .roast-title { font-size: clamp(2rem, 9vw, 2.6rem); margin-bottom: 1rem; }
+  .roast-lines li { padding: .75rem 0; }
+  .roast-lines h3 { font-size: 1.35rem; }
+  .roast-lines p { font-size: 1rem; }
 
   .case-track { padding-top: 2rem; scroll-padding-left: var(--pad); }
   .case-title { font-size: clamp(2.4rem, 11vw, 3.4rem); }
