@@ -116,7 +116,6 @@
     var root = $("[data-cafe]"), obj = $("[data-obj]", root), canvas = $("canvas", obj);
     var stills = $$("[data-still]", obj), panels = $$("[data-panel]", root), gos = $$("[data-go]", root);
     var next = $("[data-next]", root);
-    var names = ["la fruta", "la semilla", "el grano verde", "el tostado", "el molido", "tu taza"];
     var film = new Film(canvas), stage = 0, moving = false;
 
     function fetchStill(i) {
@@ -149,7 +148,7 @@
       stage = i;
       panels.forEach(function (p, k) { p.classList.toggle("is-on", k === i); });
       gos.forEach(function (g, k) { if (k === i) g.setAttribute("aria-current", "step"); else g.removeAttribute("aria-current"); });
-      next.textContent = i < 5 ? "Siguiente: " + names[i + 1] : "Ver otra vez";
+      next.textContent = i < 5 ? "Siguiente" : "Ver otra vez";
     }
     function go(i) {
       if (i === stage && !moving) return;
