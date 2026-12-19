@@ -2,69 +2,104 @@
 (function () {
   "use strict";
 
-  var PER = 20, LAST = 100;                    // 20 fotogramas entre etapa y etapa
+  var PER = 40, LAST = 200;                    // posiciones entre etapa y etapa; hay más imágenes donde hay más movimiento
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   function safe(fn, name) { try { fn(); } catch (e) { if (window.console) console.warn("Maná:", name, e); } }
 
-  /* ---------- fotogramas: primero las etapas, luego los intermedios de a poco ---------- */
-  var frames = [], watchers = [], started = false;
-  function pad(n) { return ("00" + n).slice(-3); }
+  /* ---------- fotogramas ----------
+     Se descargan una vez y se dejan ya decodificados los de las etapas vecinas,
+     para que al tocar un paso no haya que decodificar nada en plena animación. */
+  var SIZE = window.innerWidth < 821 ? 480 : 640;
+  var blobs = [], bmps = [], busy = [], watchers = [], lo = 0, hi = PER, started = false;
+  function exists(n) { var k = n % PER; return n % 2 === 0 || (k >= 8 && k <= 32); }
+  function decode(n) {
+    if (!blobs[n] || bmps[n] || busy[n] || !window.createImageBitmap) return;
+    busy[n] = 1;
+    createImageBitmap(blobs[n], { resizeWidth: SIZE, resizeHeight: SIZE, resizeQuality: "high" })
+      .catch(function () { return createImageBitmap(blobs[n]); })
+      .then(function (b) {
+        busy[n] = 0;
+        if (n < lo || n > hi) { if (b.close) b.close(); return; }
+        bmps[n] = b;
+        watchers.forEach(function (w) { w(n); });
+      }, function () { busy[n] = 0; });
+  }
+  function keep(from, to) {
+    lo = Math.max(0, Math.min(from, to)); hi = Math.min(LAST, Math.max(from, to));
+    for (var n = 0; n <= LAST; n++) {
+      if (n >= lo && n <= hi) decode(n);
+      else if (bmps[n]) { if (bmps[n].close) bmps[n].close(); bmps[n] = null; }
+    }
+  }
   function loadFrames() {
-    if (started) return;
+    if (started || !window.fetch) return;
     started = true;
-    var order = [], seen = {};
-    [20, 10, 5, 1].forEach(function (step) {
-      for (var i = 0; i <= LAST; i += step) if (!seen[i]) { seen[i] = 1; order.push(i); }
-    });
-    var next = 0;
+    var order = [], seen = {}, next = 0;
+    function add(n) { if (!seen[n] && exists(n)) { seen[n] = 1; order.push(n); } }
+    for (var s = 0; s <= LAST; s += PER) add(s);
+    for (s = 0; s < LAST; s += PER) [8, 4, 2, 1].forEach(function (step) { for (var i = s; i <= s + PER; i += step) add(i); });
     function one() {
       if (next >= order.length) return;
-      var n = order[next++], im = new Image();
-      im.onload = function () { frames[n] = im; watchers.forEach(function (w) { w(n); }); one(); };
-      im.onerror = one;
-      im.src = "assets/cafe/f" + pad(n) + ".webp";
+      var n = order[next++];
+      fetch("assets/cafe/c" + pad(n) + ".webp").then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function (b) { blobs[n] = b; if (n >= lo && n <= hi) decode(n); }).catch(function () {}).then(one);
     }
-    for (var k = 0; k < 6; k++) one();
+    for (var k = 0; k < 10; k++) one();
+  }
+  function pad(n) { return ("00" + n).slice(-3); }
+
+  /* Las imágenes traen dibujado un arranque y un freno muy largos (6u⁵−15u⁴+10u³).
+     Aquí se deshace esa curva para que el movimiento responda al instante. */
+  function unease(v) {
+    var a = 0, b = 1, u = .5;
+    for (var i = 0; i < 16; i++) { u = (a + b) / 2; if (u * u * u * (u * (u * 6 - 15) + 10) < v) a = u; else b = u; }
+    return u;
+  }
+  function place(m) {                           // m: 0 a 5, en etapas
+    var i = Math.min(4, Math.floor(m)), v = m - i;
+    return (i + (v <= 0 ? 0 : v >= 1 ? 1 : unease(v))) * PER;
   }
 
-  /* ---------- lienzo: mezcla los dos fotogramas más cercanos ya cargados ---------- */
-  function Film(canvas, at) {
+  /* ---------- lienzo: mezcla los dos fotogramas más cercanos ya listos ---------- */
+  function Film(canvas) {
     var ctx = canvas.getContext("2d"), self = this, raf = 0;
-    this.pos = at;
+    canvas.width = canvas.height = SIZE;
+    this.m = 0;
     this.draw = function () {
-      var p = Math.max(0, Math.min(LAST, self.pos)), a = Math.floor(p), b = Math.ceil(p);
-      while (a >= 0 && !frames[a]) a--;
-      while (b <= LAST && !frames[b]) b++;
+      var p = place(Math.max(0, Math.min(5, self.m))), a = Math.floor(p), b = Math.ceil(p);
+      while (a >= 0 && !bmps[a]) a--;
+      while (b <= LAST && !bmps[b]) b++;
       if (a < 0) a = b;
       if (b > LAST) b = a;
-      if (!frames[a]) return false;
-      var t = a === b ? 0 : (p - a) / (b - a), w = canvas.width;
+      if (!bmps[a]) return false;
+      var t = a === b ? 0 : (p - a) / (b - a);
       ctx.globalCompositeOperation = "copy";
       ctx.globalAlpha = 1 - t;
-      ctx.drawImage(frames[a], 0, 0, w, w);
+      ctx.drawImage(bmps[a], 0, 0, SIZE, SIZE);
       if (t > 0) {
         ctx.globalCompositeOperation = "lighter";
         ctx.globalAlpha = t;
-        ctx.drawImage(frames[b], 0, 0, w, w);
+        ctx.drawImage(bmps[b], 0, 0, SIZE, SIZE);
       }
       return true;
     };
-    watchers.push(function (n) { if (Math.abs(n - self.pos) < PER) self.draw(); });
+    watchers.push(function (n) { if (!raf && Math.abs(n - place(self.m)) < PER) self.draw(); });
     this.stop = function () { cancelAnimationFrame(raf); raf = 0; };
-    // Cada etapa ya trae su propia aceleración dibujada, así que el avance es constante.
     this.to = function (target, onMove, onEnd) {
       self.stop();
-      var from = self.pos, dist = Math.abs(target - from);
-      if (!dist) { if (onEnd) onEnd(); return; }
-      var ms = dist < PER ? Math.max(260, 1400 * dist / PER) : 1400 * Math.pow(dist / PER, .55), t0 = performance.now();
+      var from = self.m, dist = Math.abs(target - from), t0 = 0;
+      if (!dist) { onEnd(); return; }
+      var ms = dist <= 1 ? Math.max(220, 720 * dist) : 720 * Math.pow(dist, .5);
       function step(now) {
-        var k = Math.max(0, Math.min(1, (now - t0) / ms));
-        self.pos = from + (target - from) * k;
+        if (!t0) t0 = now - 16;
+        var k = Math.min(1, (now - t0) / ms), q = 1 - k;
+        // arranca enseguida y se asienta suave
+        self.m = from + (target - from) * (.4 * k * k * (3 - 2 * k) + .6 * (1 - q * q * q));
         self.draw();
-        if (onMove) onMove(self.pos);
+        onMove(self.m);
         if (k < 1) raf = requestAnimationFrame(step);
-        else { raf = 0; if (onEnd) onEnd(); }
+        else { raf = 0; self.m = target; onEnd(); }
       }
       raf = requestAnimationFrame(step);
     };
@@ -72,8 +107,8 @@
 
   /* ---------- el café en seis etapas ---------- */
   var FIELD = [[241, 201, 189], [244, 221, 192], [214, 224, 190], [233, 193, 144], [219, 185, 158], [242, 201, 203]];
-  function fieldAt(pos) {
-    var s = Math.max(0, Math.min(5, pos / PER)), i = Math.min(4, Math.floor(s)), t = s - i;
+  function fieldAt(m) {
+    var s = Math.max(0, Math.min(5, m)), i = Math.min(4, Math.floor(s)), t = s - i;
     return "rgb(" + FIELD[i].map(function (c, k) { return Math.round(c + (FIELD[i + 1][k] - c) * t); }).join(",") + ")";
   }
 
@@ -82,7 +117,7 @@
     var stills = $$("[data-still]", obj), panels = $$("[data-panel]", root), gos = $$("[data-go]", root);
     var next = $("[data-next]", root);
     var names = ["la fruta", "la semilla", "el grano verde", "el tostado", "el molido", "tu taza"];
-    var film = new Film(canvas, 0), stage = 0, moving = false;
+    var film = new Film(canvas), stage = 0, moving = false;
 
     function fetchStill(i) {
       var im = stills[i];
@@ -93,6 +128,7 @@
       moving = false;
       var here = stage, im = stills[here];
       fetchStill(here); fetchStill(here + 1);
+      keep((here - 1) * PER, (here + 1) * PER);
       function show() {
         if (moving || stage !== here) return;
         stills.forEach(function (s, k) { s.classList.toggle("is-on", k === here); });
@@ -105,8 +141,8 @@
       // Si aún no hay fotogramas, la imagen fija se queda hasta que llegue el primero.
       if (film.draw()) obj.classList.remove("is-still");
     }
-    function tint(pos) {
-      root.style.backgroundColor = fieldAt(pos);
+    function tint(m) {
+      root.style.backgroundColor = fieldAt(m);
       if (moving && obj.classList.contains("is-still") && film.draw()) obj.classList.remove("is-still");
     }
     function mark(i) {
@@ -117,9 +153,11 @@
     }
     function go(i) {
       if (i === stage && !moving) return;
+      fetchStill(i);
+      keep(Math.min(i, Math.floor(film.m)) * PER, Math.max(i, Math.ceil(film.m)) * PER);
       mark(i);
       wake();
-      film.to(i * PER, tint, settle);
+      film.to(i, tint, settle);
     }
 
     gos.forEach(function (g, i) { g.addEventListener("click", function () { go(i); }); });
@@ -127,20 +165,21 @@
     /* arrastrar la imagen también mueve el cambio */
     var drag = null;
     obj.addEventListener("pointerdown", function (e) {
-      if (!e.button) drag = { x: e.clientX, pos: film.pos, on: false, t: performance.now() };
+      if (!e.button) drag = { x: e.clientX, m: film.m, on: false, t: performance.now() };
     });
     window.addEventListener("pointermove", function (e) {
       if (!drag) return;
       var dx = e.clientX - drag.x;
       if (!drag.on) {
         if (Math.abs(dx) < 8) return;
-        drag.on = true; drag.x = e.clientX; drag.pos = film.pos; dx = 0;
+        drag.on = true; drag.x += dx > 0 ? 8 : -8; drag.m = film.m; dx = e.clientX - drag.x;
+        keep(0, LAST);
         film.stop(); wake(); obj.classList.add("is-drag");
         try { obj.setPointerCapture(e.pointerId); } catch (err) {}
       }
-      film.pos = Math.max(0, Math.min(LAST, drag.pos - dx / (obj.clientWidth * .55) * PER));
-      film.draw(); tint(film.pos);
-      var now = Math.round(film.pos / PER);
+      film.m = Math.max(0, Math.min(5, drag.m - dx / (obj.clientWidth * .55)));
+      film.draw(); tint(film.m);
+      var now = Math.round(film.m);
       if (now !== stage) mark(now);
     });
     function drop(e) {
@@ -149,11 +188,12 @@
       drag = null;
       obj.classList.remove("is-drag");
       if (!d.on) return;
-      var quick = e.type === "pointerup" && performance.now() - d.t < 350 && Math.abs(dx) > 20;
-      var target = quick ? Math.round(d.pos / PER) + (dx < 0 ? 1 : -1) : Math.round(film.pos / PER);
+      // Basta un gesto corto: cambia de etapa con mover una quinta parte.
+      var moved = film.m - d.m, quick = e.type === "pointerup" && performance.now() - d.t < 350 && Math.abs(dx) > 20;
+      var target = quick ? Math.round(d.m) + (dx < 0 ? 1 : -1) : moved > 0 ? Math.ceil(film.m - .2) : Math.floor(film.m + .2);
       target = Math.max(0, Math.min(5, target));
       mark(target);
-      film.to(target * PER, tint, settle);
+      film.to(target, tint, settle);
     }
     window.addEventListener("pointerup", drop);
     window.addEventListener("pointercancel", drop);
@@ -161,7 +201,7 @@
     // Los fotogramas pesan: solo se piden cuando alguien se acerca a esta parte.
     var near = new IntersectionObserver(function (es) {
       if (es[es.length - 1].isIntersecting) { near.disconnect(); loadFrames(); fetchStill(1); }
-    }, { rootMargin: "700px 0px" });
+    }, { rootMargin: "1400px 0px" });
     near.observe(root);
 
     mark(0);

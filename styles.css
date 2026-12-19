@@ -121,8 +121,8 @@ html:not(.js) .obj canvas, html:not(.js) [data-next] { display: none; }
 html:not(.js) .panel + .panel { margin-top: 1.25rem; }
 .panels { margin: 1.5rem 0; }
 .js .panels { display: grid; }
-.js .panel { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(.5rem); transition: opacity .18s, transform 0s .18s, visibility 0s .18s; }
-.js .panel.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .4s .16s, transform .5s .16s var(--ease), visibility 0s; }
+.js .panel { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(.5rem); transition: opacity .1s, transform 0s .1s, visibility 0s .1s; }
+.js .panel.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .28s .06s, transform .4s .06s var(--ease), visibility 0s; }
 .panel h3 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
 .panel p { margin-top: .35rem; font-size: 1.125rem; max-width: 30rem; }
 
