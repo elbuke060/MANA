@@ -106,7 +106,7 @@
   }
 
   /* ---------- el café en seis etapas ---------- */
-  var FIELD = [[241, 201, 189], [244, 221, 192], [214, 224, 190], [233, 193, 144], [219, 185, 158], [242, 201, 203]];
+  var FIELD = [[234, 211, 180], [241, 226, 201], [222, 213, 178], [221, 187, 142], [209, 170, 126], [226, 198, 161]];
   function fieldAt(m) {
     var s = Math.max(0, Math.min(5, m)), i = Math.min(4, Math.floor(s)), t = s - i;
     return "rgb(" + FIELD[i].map(function (c, k) { return Math.round(c + (FIELD[i + 1][k] - c) * t); }).join(",") + ")";
@@ -237,12 +237,11 @@
   }
 
   function initBar() {
-    var bar = $(".bar"), top = document.createElement("i");
-    top.style.cssText = "position:absolute;top:0;left:0;height:24px;width:1px;pointer-events:none";
-    document.body.prepend(top);
+    // Oscura sobre la portada, clara en el resto.
+    var bar = $(".bar");
     new IntersectionObserver(function (es) {
       bar.classList.toggle("is-solid", !es[es.length - 1].isIntersecting);
-    }).observe(top);
+    }, { rootMargin: "-" + bar.offsetHeight + "px 0px 0px 0px" }).observe($(".hero"));
   }
 
   /* ---------- abierto / cerrado, hora de Arequipa (UTC−5) ---------- */
